@@ -13,7 +13,8 @@ import Footer from '../components/Footer'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
-import appCss from '../styles.css?url'
+// Import CSS directly - Vite will bundle and inject it
+import '../styles.css'
 
 import type { QueryClient } from '@tanstack/react-query'
 
@@ -40,10 +41,6 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
     ],
     links: [
-      {
-        rel: 'stylesheet',
-        href: appCss,
-      },
       {
         rel: 'preconnect',
         href: 'https://fonts.googleapis.com',
