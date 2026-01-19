@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -21,8 +21,20 @@ export const Route = createFileRoute('/')({
 })
 
 function LandingPage() {
+  const navigate = useNavigate()
   const { isAuthenticated, redirectToLogin } = usePassportAuth()
   const { hasDeveloperAccount } = useDeveloperAccount()
+
+  // Smart navigation based on auth state
+  const handleGetStarted = () => {
+    if (isAuthenticated && hasDeveloperAccount) {
+      navigate({ to: '/dashboard' })
+    } else if (isAuthenticated) {
+      navigate({ to: '/sign-in' })
+    } else {
+      redirectToLogin()
+    }
+  }
 
   return (
     <div className="relative">
@@ -61,7 +73,20 @@ function LandingPage() {
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
+              ) : isAuthenticated ? (
+                // Authenticated via Passport but no developer account - go to registration
+                <Button
+                  size="lg"
+                  asChild
+                  className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500"
+                >
+                  <Link to="/sign-in">
+                    Complete Registration
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
               ) : (
+                // Not authenticated - redirect to Passport
                 <Button
                   size="lg"
                   onClick={() => redirectToLogin()}
@@ -146,8 +171,8 @@ function LandingPage() {
                 '10 req/min rate limit',
                 'Community support',
               ]}
-              buttonText="Get Started"
-              onButtonClick={() => redirectToLogin()}
+              buttonText={isAuthenticated && hasDeveloperAccount ? 'Go to Dashboard' : isAuthenticated ? 'Complete Registration' : 'Get Started'}
+              onButtonClick={handleGetStarted}
             />
             <PricingCard
               name="Starter"
@@ -203,14 +228,34 @@ function LandingPage() {
               <p className="text-lg text-muted-foreground max-w-xl mx-auto mb-8">
                 Join hundreds of developers building on the Tracverse ecosystem.
               </p>
-              <Button
-                size="lg"
-                onClick={() => redirectToLogin()}
-                className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500"
-              >
-                Create Your First App
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+              {isAuthenticated && hasDeveloperAccount ? (
+                <Button size="lg" asChild>
+                  <Link to="/dashboard">
+                    Go to Dashboard
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              ) : isAuthenticated ? (
+                <Button
+                  size="lg"
+                  asChild
+                  className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500"
+                >
+                  <Link to="/sign-in">
+                    Complete Registration
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              ) : (
+                <Button
+                  size="lg"
+                  onClick={() => redirectToLogin()}
+                  className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500"
+                >
+                  Create Your First App
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              )}
             </div>
           </div>
         </div>
