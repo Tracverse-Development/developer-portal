@@ -147,6 +147,11 @@
     font-family: 'Inter', system-ui, sans-serif;
   }
 
+  /* Container centering - Tailwind v4 doesn't auto-center */
+  .container {
+    @apply mx-auto;
+  }
+
   /* Scrollbar styling */
   ::-webkit-scrollbar {
     width: 8px;
